@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>丸鸭时间线</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE  温柔的应援手账：轻、细、留白，信息完整
+   IDEA   两条人生轨道 + 一根命运红线：左半是🍡的粉色世界，右半是⛄的冰蓝世界，红线从中间贯穿到底，两人交汇处打一个结
+   PICTURE 首屏一张 2020–2026 全景图：上轨🍡、下轨⛄，每件事一个点，交汇处红结，可点击跳转
+   COLOUR 白底；团子粉 #d9577a、冰蓝 #2f7fc4、红线 #d01f3c、火色 #e2620f 标记《我的有罪之人》线
+   TYPE   Noto Serif SC 900 年份与标题 + Noto Sans SC 正文
+   LAYOUT 桌面：月份对齐的三栏（🍡｜红线｜⛄），交汇卡片跨在红线上；手机：红线移到左侧，单列 */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141218);--ink:light-dark(#241a1f,#f2ecef);--mute:light-dark(#6f6269,#a99fa7);--w:light-dark(#d9577a,#f28aa7);--wt:light-dark(#fdeff3,#2a1921);--g:light-dark(#5f8f3e,#9cc57a);--s:light-dark(#2f7fc4,#7db8ec);--st:light-dark(#edf5fd,#13212f);--r:light-dark(#d01f3c,#ff5d71);--f:light-dark(#d9580b,#ff9a4d);--card:light-dark(#ffffff,#1e1b23);--line:light-dark(#ecdfe5,#332d37)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;overflow-x:clip}
+.serif{font-family:"Noto Serif SC","Songti SC",serif}
+.band{padding-block:clamp(24px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+button{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:linear-gradient(90deg,var(--wt) 0 50%,var(--st) 50% 100%);padding-bottom:20px}
+.top{display:flex;flex-wrap:wrap;gap:20px 40px;align-items:end;justify-content:space-between}
+.hero h1{font-size:clamp(36px,6vw,56px);line-height:1.05;letter-spacing:-.02em;margin:0 0 10px;font-weight:900}
+.hero .sub{margin:0;color:var(--mute);font-size:16px}
+.stats{display:flex;flex-wrap:wrap;gap:10px 28px}
+.stat b{display:block;font-size:clamp(26px,3.4vw,34px);line-height:1.1;font-weight:900}
+.stat span{font-size:13px;color:var(--mute);white-space:nowrap}
+.stat.w b{color:var(--w)}.stat.s b{color:var(--s)}.stat.j b{color:var(--r)}
+.lanes{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:26px 0 6px;font-size:14px}
+.lanes .lw{color:var(--w);font-weight:700}.lanes .ls{color:var(--s);font-weight:700}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;color:var(--mute);font-size:13px}
+.key i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px;font-style:normal}
+.fig{position:relative;height:250px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
+.fig svg text{paint-order:stroke;stroke:var(--card);stroke-width:4px;font-size:13px;font-family:inherit}
+.thread{animation:draw 2.4s ease-out both}
+@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.hint{font-size:13px;color:var(--mute);margin:8px 0 0}
+@media(max-width:600px){.fig{height:210px}.hero{background:linear-gradient(180deg,var(--wt),var(--st))}}
+</style>
+<header class="band hero">
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1 class="serif">丸鸭时间线 2020–2026</h1>
+        <p class="sub">命运 2020 年已开始为丸鸭书写爱情故事 —— 🍡任时完 × ⛄薛仁雅</p>
+      </div>
+      <div class="stats" id="stats"></div>
+    </div>
+    <div class="lanes">
+      <div class="key">
+        <span><i style="background:var(--w)"></i>🍡 任时完单人</span>
+        <span><i style="background:var(--s)"></i>⛄ 薛仁雅单人</span>
+        <span><i style="background:var(--r)"></i>同框</span>
+        <span><i style="border:2px solid var(--r);background:var(--card)"></i>偶遇</span>
+        <span><i style="border:2px dashed var(--r);background:var(--card)"></i>交汇（同作品／同期）</span>
+        <span><i style="background:var(--f)"></i>🔥《我的有罪之人》线</span>
+      </div>
+    </div>
+    <div class="fig"><svg id="ov" role="img" aria-label="2020 到 2026 年两人事件全景图，上轨任时完，下轨薛仁雅，中间红结为交汇"></svg></div>
+    <p class="hint">全景图：上轨🍡、下轨⛄、中间红线上的结是两人交汇的时刻。点任意一个点，直接跳到那一条。2025–2026 年交汇密集，比例尺放大了（2026 年用浅粉底标出，并标了月份）。</p>
+  </div>
+</header>
+
+<style>
+.nav{background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:10px max(5vw,16px);z-index:5}
+@media(min-width:900px){.nav{position:sticky;top:0}}
+.nav .wrap{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;justify-content:space-between}
+.yrs,.flt{display:flex;flex-wrap:wrap;gap:6px}
+.yrs a{color:var(--ink);text-decoration:none;font-weight:700;padding:8px 10px;border-radius:8px;min-height:40px;display:inline-flex;align-items:center}
+.yrs a:hover{background:var(--wt)}
+.flt button{border:1.5px solid var(--line);background:var(--card);border-radius:99px;padding:7px 14px;min-height:40px;cursor:pointer;font-size:14px;white-space:nowrap}
+.flt button:hover{border-color:var(--mute)}
+.flt button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.flt button:focus-visible,.yrs a:focus-visible{outline:2px solid var(--r);outline-offset:2px}
+</style>
+<nav class="nav" aria-label="年份与筛选">
+  <div class="wrap">
+    <div class="yrs" id="yrs"></div>
+    <div class="flt" id="flt">
+      <button data-m="all" aria-pressed="true">全部</button>
+      <button data-m="w" aria-pressed="false">🍡 的轨迹</button>
+      <button data-m="s" aria-pressed="false">⛄ 的轨迹</button>
+      <button data-m="j" aria-pressed="false">只看交汇</button>
+      <button data-m="f" aria-pressed="false">🔥 有罪之人线</button>
+    </div>
+  </div>
+</nav>
+
+<style>
+.tl{position:relative;background:linear-gradient(90deg,var(--wt) 0 50%,var(--st) 50% 100%);padding:10px max(5vw,16px) 60px}
+.tl::before{content:"";position:absolute;top:0;bottom:0;left:50%;width:2px;margin-left:-1px;background:var(--r);opacity:.85}
+.yr{position:relative;text-align:center;padding:44px 0 18px;max-width:1240px;margin:0 auto}
+.yr h2{display:inline-block;margin:0;background:var(--bg);border:2px solid var(--r);border-radius:16px;padding:4px 22px;font-size:clamp(32px,4.4vw,46px);line-height:1.15;font-weight:900;letter-spacing:-.01em}
+.yr p{margin:10px auto 0;display:table;background:var(--bg);border-radius:99px;padding:3px 14px;font-size:14px;color:var(--mute)}
+.yr p b.w{color:var(--w)}.yr p b.s{color:var(--s)}.yr p b.j{color:var(--r)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 92px minmax(0,1fr);max-width:1240px;margin:0 auto;padding:10px 0;position:relative}
+.mo{grid-column:2;grid-row:1;justify-self:center;align-self:start;background:var(--bg);border:1.5px solid var(--r);color:var(--r);border-radius:99px;padding:2px 12px;font-weight:700;font-size:14px;white-space:nowrap;margin-top:10px;position:relative;z-index:1}
+.mo.ghost{visibility:hidden}
+.lw,.ls{display:flex;flex-direction:column;gap:10px}
+.lw{grid-column:1;grid-row:1;align-items:flex-end}
+.ls{grid-column:3;grid-row:1;align-items:flex-start}
+.c{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;width:100%;max-width:470px;transition:box-shadow .3s}
+.c.hit{box-shadow:0 0 0 3px var(--r)}
+.c .h{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-bottom:4px}
+.dt{font-weight:700;font-size:15px}
+.c.w .dt{color:var(--w)}.c.s .dt{color:var(--s)}.c.j .dt{color:var(--r)}
+.chip{font-size:12.5px;border-radius:99px;padding:1px 9px;white-space:nowrap;font-weight:500}
+.c.w .chip{background:var(--wt);color:var(--w)}.c.s .chip{background:var(--st);color:var(--s)}
+.c.j .chip{background:var(--r);color:#fff}
+.c.j.meet .chip{background:var(--card);color:var(--r);border:1.5px solid var(--r)}
+.c.j.cross .chip{background:var(--card);color:var(--r);border:1.5px dashed var(--r)}
+.fire{font-size:12.5px;color:var(--f);font-weight:700;white-space:nowrap}
+.new{font-size:12.5px;background:var(--f);color:#fff;border-radius:99px;padding:1px 9px;font-weight:700}
+.c p{margin:0}
+.q{margin:8px 0 0;padding:0;list-style:none;border-top:1px dashed var(--line)}
+.q li{font-size:14.5px;color:var(--mute);padding:6px 0 0 14px;position:relative}
+.q li::before{content:"";position:absolute;left:2px;top:15px;width:5px;height:5px;border-radius:50%;background:var(--w)}
+.jr{grid-column:1/-1;grid-row:1;justify-self:center;width:min(760px,100%);position:relative;z-index:1}
+.c.j{max-width:none;border:1.5px solid var(--r)}
+.c.j.cross{border-style:dashed}
+.c.j h3{margin:2px 0 0;font-size:17px;line-height:1.45;font-weight:700}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:10px}
+.pair div{border-radius:9px;padding:8px 12px;font-size:14.5px}
+.pair .pw{background:var(--wt)}.pair .ps{background:var(--st)}
+.pair b{display:block;font-size:13px;margin-bottom:2px}
+.pair .pw b{color:var(--w)}.pair .ps b{color:var(--s)}
+.knot{position:absolute;left:50%;top:-13px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--r);border:3px solid var(--bg)}
+.c.j.meet .knot{background:var(--bg);border:3px solid var(--r)}
+.c.j.cross .knot{background:var(--bg);border:2.5px dashed var(--r)}
+.c.n{background:transparent;border:1.5px dashed var(--line)}
+.c.n.w .chip{background:transparent;border:1px solid var(--w)}.c.n.s .chip{background:transparent;border:1px solid var(--s)}
+.px{grid-column:1/-1;grid-row:1;background:var(--bg);border:1.5px solid var(--r);border-radius:16px;padding:clamp(16px,2.4vw,28px);position:relative;z-index:1}
+.px h3{margin:0;font-size:clamp(22px,2.6vw,30px);line-height:1.2;font-weight:900}
+.px .src{margin:6px 0 0;color:var(--mute);font-size:13.5px}
+.pxs{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px;margin:16px 0}
+.pxs div{background:var(--wt);border-radius:10px;padding:8px 12px}
+.pxs div:nth-child(even){background:var(--st)}
+.pxs b{display:block;font-size:clamp(22px,2.6vw,28px);line-height:1.15;font-weight:900;color:var(--r)}
+.pxs span{font-size:13px;color:var(--mute)}
+.ins{margin:0 0 12px;font-size:15px}
+.fig2{position:relative;height:300px;border:1px solid var(--line);border-radius:12px}
+.fig2>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig2 svg text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;font-size:13px;font-family:inherit}
+.lg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--mute);margin:8px 0 18px}
+.lg i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.days{position:relative;margin-top:8px}
+.mh{display:flex;align-items:baseline;gap:12px;margin:26px 0 8px;padding-bottom:6px;border-bottom:1.5px solid var(--r)}
+.mh h4{margin:0;font-size:24px;font-weight:900}
+.mh span{color:var(--mute);font-size:14px}
+.sd{display:grid;grid-template-columns:150px minmax(0,1fr);gap:4px 22px;padding:16px 8px 16px 0;border-bottom:1px solid var(--line);border-radius:10px;transition:background .3s,box-shadow .3s}
+.sd.hit{background:var(--wt);box-shadow:0 0 0 2px var(--r)}
+.sd .dc{position:relative;padding-left:20px}
+.sd .dc::before{content:"";position:absolute;left:0;top:9px;width:11px;height:11px;border-radius:50%;background:var(--r)}
+.sd.nt .dc::before{background:var(--ink)}
+.sd .dd{display:block;font-size:26px;line-height:1.1;font-weight:900;white-space:nowrap}
+.sd .ep{display:inline-block;margin-top:4px;font-weight:700;font-size:14px;color:var(--r)}
+.sd .meta{display:block;font-size:13px;color:var(--mute);margin-top:2px}
+.sd em{display:inline-block;margin-top:4px;font-style:normal;font-size:12.5px;color:#fff;background:var(--ink);border-radius:99px;padding:1px 9px;font-weight:700}
+.sd .tx p{margin:0 0 4px;font-size:15.5px}
+.sd .tx small{display:block;color:var(--mute);font-size:13px;margin-bottom:8px}
+.strip{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+.strip button{flex:none;scroll-snap-align:start;border:0;padding:0;background:var(--line);border-radius:8px;overflow:hidden;cursor:zoom-in;height:150px}
+.strip button:focus-visible{outline:3px solid var(--r);outline-offset:2px}
+.strip img{display:block;height:150px;width:auto;opacity:0;transition:opacity .3s}
+.strip img.ld{opacity:1}
+.fn{margin:22px 0 8px;font-size:13.5px;color:var(--mute)}
+.c.j .strip{margin-top:10px}
+@media(max-width:600px){.fig2{height:260px}.px{grid-column:1;grid-row:auto}.sd{grid-template-columns:minmax(0,1fr)}.sd .dd{display:inline;font-size:22px;margin-right:8px}.strip button,.strip img{height:120px}}
+.lb{position:fixed;inset:0;z-index:50;background:rgba(12,8,12,.92);display:none;align-items:center;justify-content:center;flex-direction:column;padding:16px}
+.lb.on{display:flex}
+.lb img{max-width:min(1000px,100%);max-height:calc(100% - 110px);border-radius:8px;object-fit:contain}
+.lb p{color:#f2ecef;margin:12px 0 0;font-size:14.5px;text-align:center;max-width:800px}
+.lb button{position:absolute;background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:99px;width:48px;height:48px;font-size:24px;cursor:pointer}
+.lb button:hover{background:rgba(255,255,255,.28)}
+.lb .x{top:14px;right:14px}.lb .pv{left:14px;top:50%}.lb .nx{right:14px;top:50%}
+.empty{text-align:center;color:var(--mute);font-size:14px;padding:6px 0}
+.empty span{background:var(--bg);padding:2px 12px;border-radius:99px}
+@media(max-width:700px){
+.tl{background:var(--bg);padding-left:16px;padding-right:16px}
+.tl::before{left:27px}
+.yr{text-align:left;padding-left:30px}
+.yr p{margin-left:0}
+.row{grid-template-columns:minmax(0,1fr);padding-left:30px}
+.mo{grid-column:1;grid-row:auto;justify-self:start;margin:6px 0 4px -14px}
+.mo.ghost{display:none}
+.lw,.ls{grid-column:1;grid-row:auto;align-items:stretch}
+.lw:empty,.ls:empty{display:none}
+.ls{margin-top:10px}
+.lw:empty+.ls{margin-top:0}
+.c{max-width:none}
+.c.w{background:var(--wt);border-color:transparent}.c.s{background:var(--st);border-color:transparent}
+.c.n{background:transparent;border-color:var(--line)}
+.jr{grid-column:1;grid-row:auto;width:100%}
+.knot{left:-11px;top:16px}
+.pair{grid-template-columns:minmax(0,1fr)}
+}
+</style>
+<main class="tl" id="tl" aria-live="polite"></main>
+
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="剧照大图">
+  <button class="x" id="lbx" aria-label="关闭">×</button>
+  <button class="pv" id="lbp" aria-label="上一张">‹</button>
+  <img id="lbi" alt="">
+  <p id="lbc"></p>
+  <button class="nx" id="lbn" aria-label="下一张">›</button>
+</div>
+
+<style>
+.foot{text-align:center;color:var(--mute);font-size:13px;padding:18px 16px 32px;border-top:1px solid var(--line)}
+</style>
+<footer class="foot">整理自你的时间线笔记，记录截至 2026 年 12 月 5 日 · 🍡⛄ 仍在继续</footer>
+
+<script>
+{
+const W='w',S='s';
+/* 单人事件：[年, 月(排序), 日(排序), 人, 日期显示, 内容, 🔥, 引语] */
+const E=[
+[2020,1,1,W,'1月','电影《1947波士顿》杀青'],
+[2020,5,12,W,'5月12日','《非常宣言》开机（8月底因疫情暂停两周，9月12日复拍，10月24日全片杀青）'],
+[2020,6,24,W,'6月24日','官宣主演《Run On》'],
+[2020,8,7,W,'8月7日','《Run On》开机'],
+[2020,8,20,W,'8–9月','登上 Cosmopolitan 9月刊封面'],
+[2020,12,16,W,'12月16日','出席《Run On》发布会，当天首播'],
+[2020,1,1,S,'1月–3月22日','KBS2 周末剧《爱情是美好的人生是精彩的》播出'],
+[2020,4,1,S,'4–5月','剧终媒体专访'],
+[2020,5,1,S,'5–10月期间','客串拍摄电影《非常宣言》'],
+[2020,8,1,S,'8–10月','拍摄《青春纪录》（9月7日–10月27日播出）'],
+[2020,10,1,S,'10–12月','进组拍摄《哲仁王后》'],
+[2020,12,9,S,'12月9日','出席《哲仁王后》发布会'],
+[2020,12,12,S,'12月12日','《哲仁王后》首播'],
+
+[2021,1,20,W,'1月20日','《Run On》杀青'],
+[2021,1,27,W,'1月27日','发行亲自作词、演唱的 Run On OST《我和你》'],
+[2021,2,4,W,'2月4日','《Run On》收官'],
+[2021,3,14,W,'3月14日','白色情人节线上粉丝见面会「2021 春日散步 with 任时完」'],
+[2021,3,21,W,'3月21日–6月27日','拍摄电影《原本以为只是手机掉了》'],
+[2021,4,9,W,'4月9日–6月18日','常驻综艺《带轮子的家2》'],
+[2021,7,15,W,'7月15–17日','出席第 74 届法国戛纳电影节'],
+[2021,8,25,W,'夏末至年底','拍摄剧集《Tracer 追踪者》'],
+[2021,1,1,S,'1月–2月14日','《哲仁王后》播出至收官'],
+[2021,2,13,S,'2月13日','《哲仁王后》竹林'],
+[2021,2,25,S,'2月下旬–3月','剧终专访及杂志画报'],
+[2021,5,22,S,'5月22日 & 29日','出演《丛林的法则 in 潘特岛》'],
+[2021,6,1,S,'6–7月','参与 Running Man 等综艺及广告拍摄'],
+[2021,8,3,S,'8月3日','官宣加盟《社内相亲》'],
+[2021,9,15,S,'9月15日至年底','拍摄《社内相亲》'],
+
+[2022,1,7,W,'1月7日–3月25日','主演《Tracer》第 1、2 季播出'],
+[2022,4,1,W,'4–9月','拍摄剧集《夏天不上班》'],
+[2022,6,20,W,'6月20日','出席《非常宣言》制作发布会'],
+[2022,8,3,W,'8月3日','《非常宣言》韩国公映，全韩影院舞台问候'],
+[2022,10,6,W,'10月6日','获第 31 届釜日电影奖最佳男配角（10月14日再获韩国电影制作人协会奖最佳男配角）'],
+[2022,11,15,W,'11月15日','出席《夏天不上班》发布会'],
+[2022,11,21,W,'11月21日–12月27日','《夏天不上班》播出'],
+[2022,2,28,S,'2月28日–4月5日','主演《社内相亲》热播爆红'],
+[2022,4,11,S,'4月11日','官宣签约新经纪公司 GOLDMEDALIST'],
+[2022,4,29,S,'4月29日 & 5月6日','出演《我独自生活》'],
+[2022,7,8,S,'7月8日','发行个人单曲《Pure Love 예쁘니깐》'],
+[2022,8,15,S,'8月至年底','进组拍摄《绿洲 Oasis》'],
+[2022,9,2,S,'9月2日','获 2022 年度品牌大赏 女子演员新星奖'],
+[2022,12,30,S,'12月30日','获 2022 SBS 演技大赏最佳情侣奖'],
+
+[2023,2,11,W,'2月11日','举办首尔个人粉丝演唱会'],
+[2023,2,17,W,'2月17日','《原本以为只是手机掉了》Netflix 全球上线'],
+[2023,4,28,W,'4月28日','出席第 59 届百想艺术大赏'],
+[2023,5,28,W,'5月28日','举办台北粉丝见面会'],
+[2023,6,29,W,'6月29日','官宣加盟《鱿鱼游戏2》'],
+[2023,7,1,W,'7–10月','拍摄《少年时代》'],
+[2023,8,31,W,'8月31日 & 9月11日','《1947波士顿》发布会与试映会'],
+[2023,9,27,W,'9月27日','《1947波士顿》韩国上映'],
+[2023,11,24,W,'11月24日–12月22日','《少年时代》播出'],
+[2023,2,8,S,'2月8日','首次主演电影《当我们的爱成为香气》上映'],
+[2023,3,6,S,'3月6日–4月25日','主演《绿洲》播出'],
+[2023,3,10,S,'3–5月','拍摄《闪亮的西瓜》'],
+[2023,7,1,S,'7–8月','杂志画报拍摄'],
+[2023,9,25,S,'9月25日–11月14日','主演《闪亮的西瓜》播出'],
+[2023,11,3,S,'11月3日','遗弃动物公益摄影集《我与狗狗》项目'],
+[2023,12,31,S,'12月31日','获 2023 KBS 演技大赏迷你剧部门女子优秀演技奖及最佳情侣奖'],
+
+[2024,1,1,W,'1–5月','拍摄《鱿鱼游戏2》'],
+[2024,5,7,W,'5月7日','出席第 60 届百想艺术大赏'],
+[2024,7,19,W,'7月19日','获第 3 届青龙系列大奖电视剧部门最佳男主角（视帝）'],
+[2024,8,1,W,'8–11月','拍摄电影《螳螂 Mantis》'],
+[2024,8,27,W,'8月27日','朝鲜日报获奖专访发布'],
+[2024,10,12,W,'10月12日','获 2024 韩国电视剧大赏男子最优秀演技奖'],
+[2024,10,20,W,'10–11月左右','收到《我的有罪之人》剧本提案',1],
+[2024,12,9,W,'12月9日','出席《鱿鱼游戏2》全球发布会'],
+[2024,12,26,W,'12月26日','《鱿鱼游戏2》Netflix 上线'],
+[2024,4,1,S,'4月','官宣加盟《钢铁少女团》第 1 季'],
+[2024,5,1,S,'5–10月','接受铁人三项系统特训与录制'],
+[2024,9,7,S,'9月7日–11月16日','《钢铁少女团1》播出'],
+[2024,10,27,S,'10月27日','参加 2024 统营世界铁人三项锦标赛并顺利完赛'],
+[2024,12,1,S,'12月','确认出演《劳务士卢武镇》'],
+
+[2025,1,14,W,'1月14日','《鱿鱼游戏2》专访：表示拍完《螳螂》后更想演善良的正面角色'],
+[2025,2,1,W,'2–4月','固定出演音综《Good Day》'],
+[2025,6,27,W,'6月27日','《鱿鱼游戏3》上线'],
+[2025,8,12,W,'8月12日','《洪锡天的宝石盒》第 4 季'],
+[2025,8,27,W,'8月27日','官宣加盟《张度巴里巴里》'],
+[2025,8,29,W,'8月底–9月初','录制《张度巴里巴里》第 2 季'],
+[2025,9,22,W,'9月22日','受邀出席电影《无可奈何》VIP 试映会；庆功宴上与玄彬、孙艺真同桌，认真问玄彬“夫妻看到彼此和别人演夫妻是什么感觉”，获李秉宪、玄彬、孙艺真三位前辈暖心开导',1],
+[2025,9,26,W,'9月26日','电影《螳螂》Netflix 上线'],
+[2025,10,1,W,'10月','结束与 PLUM A&C 合约'],
+[2025,10,11,W,'10月11日 & 18日','《张度巴里巴里》第 2 季播出'],
+[2025,11,1,W,'11月','官宣签约新公司 THEBLACKLABEL'],
+[2025,12,5,W,'12月5日','发行迷你专辑《The Reason》'],
+[2025,12,16,W,'12月16日','做客 MBC 电台《金伊娜的星光闪耀的夜晚》，剧透已经等浪漫喜剧很久了'],
+[2025,1,1,S,'1–4月','拍摄《劳务士卢武镇》'],
+[2025,2,10,S,'2–3月','春季画报及广告拍摄'],
+[2025,5,2,S,'5月2日','官宣制作《钢铁少女团2》（拳击季）'],
+[2025,5,22,S,'5月下旬–6月初','随《劳务士卢武镇》剧组出演《惊人的星期六》《电台之星》《心酸的哥哥申东烨》'],
+[2025,5,24,S,'5月下旬–8月底','进驻拳击馆开展 120 天拳击特训（8月5日因脚踝伤短暂停拍理疗）'],
+[2025,5,30,S,'5月30日','出席《劳务士卢武镇》发布会，同日首播'],
+[2025,6,21,S,'6月21日','发行《劳务士卢武镇》OST《奔跑》'],
+[2025,7,11,S,'7月11日–9月26日','《钢铁少女团2》播出'],
+[2025,11,1,S,'11–12月','剪短头发准备角色',1],
+
+[2026,1,1,W,'1月1日','发布新年问候视频'],
+[2026,1,13,W,'1月13日','独自出演的 Salon Drip 2 EP.122 上线'],
+[2026,1,15,W,'1月15日','庆祝出道 16 周年'],
+[2026,3,15,W,'3月15日','日本粉丝团 “lovely one” 向《我的有罪之人》片场送出应援咖啡餐车',1],
+[2026,4,24,W,'4月拍摄 / 4月24日–5月1日发布','THEBLACKLABEL 个人企划 WHO IS YIM SI WAN《寻找任时完真正的 MBTI》：到首尔 MindCafe 心理咨询中心龙山店，由吴智熙院长做专业测评，结果从 ENFJ 修正为 INTJ（5月1日官方油管正式发布）'],
+[2026,5,6,W,'5月6日','拍摄 EFETE 广告'],
+[2026,6,20,W,'6月下旬–7月','杂志画报 WWD Korea 7月刊'],
+[2026,7,14,W,'7月14日–8月','杂志画报 Allure Korea 8月刊',1,[
+ '“我一度以为自己是不受角色束缚的，但似乎也并非如此”',
+ '和⛄在后台拍的挑战视频播放量突破 1000 万，收到很多熟人联系；虽然不敢说完全满分，但觉得这是两人默契不错的信号，心情很好',
+ '片场工作人员常说两人长得越来越像；拍摄初期完全没听过这种评价，所以听到时非常开心',
+ '杀青后开启美国西部公路之旅：拉斯维加斯、阿斯彭、丹佛；途中遇到航班取消，最终顺利改签']],
+[2026,8,14,W,'8月14日','出席美国 KCON LA 活动'],
+[2026,9,3,W,'9月3–4日','官宣担任第 31 届釜山国际电影节（BIFF）闭幕式单独主持人'],
+[2026,9,4,W,'9月初','官宣主演 1960 年代悬疑电影《莫杜布 Modup》，饰村长李道之子“尚君”；9月4日正式开机，9–12月进组实地拍摄'],
+[2026,10,2,W,'10月2日','杂志画报 Marie Claire Korea 10月刊'],
+[2026,10,7,W,'10月7–12日','飞往法国巴黎，The Selects 快闪店宣传'],
+[2026,10,13,W,'10月13–23日','TBL 官咖密集发布新剧宣传物料：预告海报幕后照、太江集团尹以俊常务 1 对 1 面试模拟、第 1–2 集幕后照及太江集团最终面试',1],
+[2026,10,13,W,'10月14日前','完成 OST《Like You》音乐制作',1],
+[2026,10,15,W,'10月15–16日','担任第 31 届 BIFF 闭幕式及釜山大奖颁奖礼单独 MC'],
+[2026,11,6,W,'11月6日','日本私人出行'],
+[2026,11,23,W,'11月23日','预告亲自作词、演唱的 OST《Like You》',1],
+[2026,11,24,W,'11月24日','《Like You》音源及官方 MV 各大平台上线',1],
+[2026,12,2,W,'12月','继续投入电影《莫杜布 Modup》收尾拍摄'],
+[2026,1,3,S,'1月3日','30 岁生日'],
+[2026,6,20,S,'6月下旬–11月','加盟 tvN 综艺《钢铁少女团3》（短道速滑季），150 天短道速滑集训；期间因高强度训练出现带状疱疹及脚踝骨裂，仍坚持复健训练'],
+[2026,7,3,S,'7月初','私人海外休假，前往美国南加州 LA 一带旅行'],
+[2026,8,20,S,'8月下旬','登上 Arena Homme+ Korea 9月刊画报'],
+[2026,9,30,S,'9月30日–10月5日','登上全球媒体平台 Boldpage 10月刊封面画报与专访'],
+[2026,10,25,S,'10月25–26日','官宣出任 Jeep 韩国官方品牌大使'],
+[2026,10,29,S,'10月29日','官宣《钢铁少女团3》定档'],
+[2026,11,19,S,'11月19–21日','前往日本大阪出席 2026 MAMA AWARDS'],
+[2026,11,26,S,'11月26日','《钢铁少女团3》正式首播'],
+[2026,11,27,S,'11月27–28日','登上 Vogue Korea 12月刊画报'],
+[2026,11,28,S,'11月28日','出演《惊人的星期六》'],
+[2026,12,3,S,'12月3日','《钢铁少女团3》第 2 集播出，公开冰上弯道特训及克服脚踝骨裂、带状疱疹坚持训练的幕后'],
+];
+/* 交汇事件：[年, 月, 日, 类型 tog同框/meet偶遇/cross交汇, 日期, 标题, 🍡这边, ⛄这边, 🔥] */
+const J=[
+[2020,5,13,'tog','5–10月 拍摄期间','《非常宣言》片场：机舱高强度拍摄间隙，任时完走过去问薛仁雅“很辛苦吧？”，她回答“不，太有趣了！”','主演，在机舱戏拍摄中','客串，同场拍摄'],
+[2022,7,25,'tog','7月25日','首尔三成洞《非常宣言》VIP 试映会，两人同场出席红毯及舞台问候','以主演身份出席','受邀出席'],
+[2023,6,28,'cross','6月录制 / 6月28日发行','各自进棚录制，为同一张企划专辑——李灿赫《雨伞》献声','第 3 首《放风筝》','第 6 首《不言而喻》'],
+[2024,11,22,'meet','11月22–23日','两人各自赴日本大阪参加 2024 MAMA 期间，私下逛街时在服装店连续偶遇两次，丸子买下一件衣服','赴日出席 2024 MAMA AWARDS','担任 2024 MAMA 颁奖嘉宾',1],
+[2025,5,26,'meet','5月下旬–8月 拳击特训期间','拳击馆偶遇：薛仁雅在指定拳击馆拍摄《钢铁少女团2》特训时，任时完正好来这家拳击馆运动，两人打了招呼','来拳击馆运动','拍摄拳击特训'],
+[2025,9,25,'cross','9月–10月中旬','双方完成接本及早期讨论','9月：与《我的有罪之人》进行前期沟通','9月下旬–10月中旬：收到剧本提案，与剧组进行剧本深度讨论',1],
+[2025,10,24,'cross','10月24日','韩媒同一天曝光：两人分别收到《我的有罪之人》男女主提案','男主提案','女主提案',1],
+[2025,12,17,'tog','12月17日','《我的有罪之人》首次剧本围读','穿着 2024 年大阪偶遇时买下的那件衣服赴约','短发造型亮相',1],
+[2025,12,18,'tog','12月18日','tvN 正式官宣两人主演《我的有罪之人》','','',1],
+[2026,1,5,'tog','1月–6月','《我的有罪之人》拍摄期（官方剧照记录从 1月5日 到 6月8日，逐日见下方拍摄日志）','1月–6月11日：主体拍摄期','1月5日–6月10日：投入拍摄',1],
+[2026,3,3,'tog','3月初','Amazon Prime Video 向《我的有罪之人》片场送出应援咖啡车，任时完、薛仁雅与朴丹熙导演三人合影认证','','',1],
+[2026,5,7,'cross','5月7日','tvN 首次公开《我的有罪之人》双人剧照','','',1],
+[2026,5,8,'tog','5月8日','一起出席第 62 届百想艺术大赏，共同担任人气奖颁奖嘉宾；后台合拍宣传 Reels，因“双胞胎视觉”全网爆红','',''],
+[2026,6,11,'tog','6月10–11日','《我的有罪之人》全剧正式杀青，与导演主创一起出席首尔杀青宴','','',1],
+[2026,7,27,'cross','7月27日','《我的有罪之人》官方宣传照拍摄（Amazon MGM 官方图库收录 6 张，EXIF 10:07–10:36）','','',1],
+[2026,9,2,'tog','9月2日','受邀共同出席 CJ Night in Celebration of Frieze Seoul 艺术晚宴，同乘一辆礼宾保姆车抵达，并肩走上红毯','',''],
+[2026,9,14,'cross','9月14日','tvN 公开《我的有罪之人》“手铐交缠”双人主海报，引发“下颌双胞胎”热议','','',1],
+[2026,9,26,'tog','9月26日','合体接受《我的有罪之人》海外媒体视频专访','','',1],
+[2026,10,14,'tog','10月14日','《我的有罪之人》线上制作发布会','与朴丹熙导演及薛仁雅、金正贤、妍雨共同介绍角色；媒体拍照环节与⛄拍双人比心合照','出席发布会；当天还与同剧演员金基邦一起上刘仁娜电台宣传新剧',1],
+[2026,10,19,'cross','10月19日','《我的有罪之人》正式开播','','',1],
+[2026,10,20,'tog','10月20日','合体出演张度妍主持的《沙龙梗》','','',1],
+[2026,10,28,'tog','10月28日','tvN 释出主演群共同录制的 tvNterview 专访视频','','',1],
+[2026,11,24,'cross','11月23–24日','《我的有罪之人》播出第 12 集大结局收官','','',1],
+[2026,12,1,'tog','12月1日','任时完 38 岁生日，个人 Ins 开启直播，薛仁雅进入直播间实时互动','过生日、开直播','进直播间',1],
+[2026,12,5,'tog','12月5日','薛仁雅与安普贤向《莫杜布 Modup》片场送去应援咖啡车，任时完在个人 Ins 快拍晒出认证照并发文感谢','晒认证照、公开感谢','送应援咖啡车'],
+];
+/* 当年日常（无具体日期） */
+const N=[
+[2020,W,'加入艺人慈善跑团 UNKNOWN CREW；自学英语，并为 Run On OST 作词'],
+[2020,S,'居家练习木吉他、看电影；保持巴西柔术、滑板及游泳锻炼'],
+[2021,W,'高强度连轴拍摄，经历职业倦怠期；私下钻研料理，在《带轮子的家2》展现厨艺；常去拳击馆练习，持续与跑团长跑'],
+[2021,S,'为演好《社内相亲》陈映书剪掉多年长发；开车带茱莉去首尔近郊公园露营散步'],
+];
+/* 《我的有罪之人》剧照拍摄日：[月-日, 每张剧照对应集数, 时间, 午夜后仍有剧照, 备注]
+   跨午夜的剧照按文件名日期归到前一天的拍摄日 */
+const NT=1;
+const SH=[
+['1-5',[1],'14:29'],
+['1-11',[2,2],'17:56–19:14'],
+['1-13',[1,1,1,1,1,1],'13:39–16:45'],
+['1-17',[1],'15:05'],
+['1-18',[1],'22:12'],
+['1-21',[1,1],'11:26 起'],
+['1-28',[2],'19:09'],
+['1-30',[2,2],'13:47–15:28'],
+['1-31',[2,1],'15:35–19:14',0,'这天相机时区记为 UTC+10，其余日子都是 UTC+09'],
+['2-2',[2,2,2,2,2],'13:24–17:13'],
+['2-3',[2],'14:32'],
+['2-6',[2,2,2],'09:53–15:55'],
+['2-11',[1,1,1,1,1,1],'12:52–18:26'],
+['2-13',[3,3],'19:56–22:46',0,'含第 2 集末'],
+['2-20',[3,3,3,3],'15:12–17:30'],
+['2-21',[2,2,2],'10:18–18:54'],
+['2-22',[4,4],'22:26–23:42'],
+['2-25',[1,1,1,2,2],'11:06–16:02'],
+['2-26',[2,2],'12:13–14:20'],
+['2-28',[3,3,3,3,3,3],'11:53–21:48'],
+['3-3',[6],'时刻未知'],
+['3-4',[6,6,6,6],'23:47 → 次日 01:43',NT],
+['3-6',[1],'18:57'],
+['3-13',[7,7],'11:52 起'],
+['3-17',[4,4,4,4,4,4,4,4],'23:02 → 次日 04:05',NT,'全图库最晚的一张，第 4 集拍到凌晨 4 点'],
+['3-20',[1,1,1],'19:09'],
+['3-25',[5],'次日 03:09',NT],
+['3-31',[4,4,5],'11:11–19:22'],
+['4-1',[5,5,7,7,6,5],'10:47–18:28',0,'一天拍了第 5、6、7 集三集的戏'],
+['4-3',[7,7,7,7,7,7,7,7],'21:56–23:24'],
+['4-4',[4,4,4],'14:44–21:42'],
+['4-10',[9],'时刻未知'],
+['4-19',[7],'次日 02:46',NT],
+['4-22',[7],'次日 01:47',NT],
+['4-24',[4,10],'12:09–15:47',0,'第 10 集的戏第一次出现'],
+['4-27',[6],'凌晨 00:25',NT],
+['4-29',[8,8],'时刻未知',0,'第 8 集的戏第一次出现'],
+['5-2',[5,5,7,7],'10:47–16:48'],
+['5-4',[8],'21:36',0,'文件名记为 5月3日'],
+['5-7',[6],'时刻未知',0,'百想前一天'],
+['5-9',[8],'次日 02:30',NT,'百想后一天'],
+['5-12',[9,9,9,9],'23:32 → 次日 01:45',NT],
+['5-19',[1,1,1],'21:54–21:58'],
+['5-20',[10,10,10],'23:58 → 次日 01:11',NT],
+['5-23',[9],'19:21'],
+['6-7',[9,9],'10:56–11:14'],
+['6-8',[1],'时刻未知',0,'官方图库里最后一个拍摄日'],
+].map(a=>{const[m,d]=a[0].split('-').map(Number);return{m,d,e:a[1],t:a[2],n:!!a[3],note:a[4]||''}});
+const PH={"1-5":[["p02_000.jpg",700,467,"14:29","第1集"]],"1-11":[["p02_001.jpg",525,700,"17:56","第2集"],["p02_002.jpg",700,467,"19:14","第2集"]],"1-13":[["p02_003.jpg",700,467,"13:39","第1集"],["p02_004.jpg",528,700,"13:43","第1集"],["p02_005.jpg",525,700,"15:25","第1集"],["p03_006.jpg",700,467,"15:26","第1集"],["p03_007.jpg",700,467,"16:29","第1集"],["p03_008.jpg",700,467,"16:45","第1集"]],"1-17":[["p03_009.jpg",700,467,"15:05","第1集"]],"1-18":[["p03_010.jpg",700,467,"22:12","第1集"]],"1-21":[["p03_011.jpg",700,467,"11:26","第1集"],["p04_012.jpg",700,523,"时刻未知","第1集"]],"1-28":[["p04_013.jpg",700,467,"19:09","第2集"]],"1-30":[["p04_014.jpg",700,467,"13:47","第2集"],["p04_015.jpg",700,467,"15:28","第2集"]],"1-31":[["p04_016.jpg",700,467,"15:35","第2集"],["p04_017.jpg",562,700,"19:14","第1集"]],"2-2":[["p05_018.jpg",525,700,"13:24","第2集"],["p05_019.jpg",483,699,"14:31","第2集"],["p05_020.jpg",525,700,"14:35","第2集"],["p05_021.jpg",700,467,"14:49","第2集"],["p05_022.jpg",700,467,"17:13","第2集"]],"2-3":[["p05_023.jpg",700,467,"14:32","第2集"]],"2-6":[["p06_024.jpg",700,467,"09:53","第2集"],["p06_025.jpg",700,467,"12:41","第2集"],["p06_026.jpg",700,467,"15:55","第2集"]],"2-11":[["p06_027.jpg",700,467,"12:52","第1集"],["p06_028.jpg",525,700,"12:55","第1集"],["p06_029.jpg",700,467,"13:01","第1集"],["p07_030.jpg",525,700,"13:25","第1集"],["p07_031.jpg",700,467,"16:08","第1集"],["p07_032.jpg",700,467,"18:26","第1集"]],"2-13":[["p07_033.jpg",700,467,"19:56","第2集末～第3集"],["p07_034.jpg",700,467,"22:46","第3集"]],"2-20":[["p07_035.jpg",700,467,"15:12","第3集"],["p08_036.jpg",700,467,"15:28","第3集"],["p08_037.jpg",700,467,"15:42","第3集"],["p08_038.jpg",700,467,"17:30","第3集"]],"2-21":[["p08_039.jpg",700,467,"10:18","第2集"],["p08_040.jpg",525,700,"13:14","第2集"],["p08_041.jpg",700,467,"18:54","第2集"]],"2-22":[["p09_042.jpg",700,467,"22:26","第4集"],["p09_043.jpg",700,467,"23:42","第4集"]],"2-25":[["p09_044.jpg",700,467,"11:06","第1集"],["p09_045.jpg",700,467,"12:53","第1集"],["p09_046.jpg",700,467,"13:03","第1集"],["p09_047.jpg",700,467,"15:48","第2集"],["p10_048.jpg",700,467,"16:02","第2集"]],"2-26":[["p10_049.jpg",525,700,"12:13","第2集"],["p10_050.jpg",700,467,"14:20","第2集"]],"2-28":[["p10_051.jpg",700,467,"11:53","第3集"],["p10_052.jpg",700,467,"17:40","第3集"],["p10_053.jpg",700,467,"18:35","第3集"],["p11_054.jpg",700,467,"18:48","第3集"],["p11_055.jpg",700,467,"21:23","第3集"],["p11_056.jpg",700,467,"21:48","第3集"]],"3-3":[["p12_057.jpg",700,467,"时刻未知","第6集"]],"3-4":[["p12_058.jpg",700,467,"23:47","第6集"],["p12_059.jpg",700,467,"时刻未知","第6集"],["p12_060.jpg",700,467,"时刻未知","第6集"],["p12_061.jpg",700,467,"次日 01:43","第6集"]],"3-6":[["p12_062.jpg",700,467,"18:57","第1集"]],"3-13":[["p13_063.jpg",700,467,"11:52","第7集"],["p13_064.jpg",700,467,"时刻未知","第7集"]],"3-17":[["p13_065.jpg",700,467,"23:02","第4集"],["p13_066.jpg",700,467,"23:05","第4集"],["p13_067.jpg",700,467,"23:47","第4集待确认"],["p13_068.jpg",700,467,"次日 00:23","第4集"],["p14_069.jpg",700,467,"次日 00:45","第4集"],["p14_070.jpg",700,467,"次日 03:30","第4集"],["p14_071.jpg",700,467,"次日 04:02","第4集"],["p14_072.jpg",700,467,"次日 04:05","第4集"]],"3-20":[["p14_073.jpg",700,467,"19:09","第1集"],["p14_074.jpg",700,467,"19:09","第1集"],["p15_075.jpg",700,467,"时刻未知","第1集"]],"3-25":[["p15_076.jpg",700,467,"次日 03:09","第5集"]],"3-31":[["p15_077.jpg",700,467,"11:11","第4集"],["p15_078.jpg",700,467,"15:02","第4集"],["p15_079.jpg",700,467,"19:22","第5集"]],"4-1":[["p16_080.jpg",700,467,"10:47","第5集"],["p16_081.jpg",700,467,"10:48","第5集"],["p16_082.jpg",700,467,"18:14","第7集"],["p16_083.jpg",700,467,"18:28","第7集"],["p16_084.jpg",700,467,"时刻未知","第6集"],["p16_085.jpg",700,467,"时刻未知","第5集"]],"4-3":[["p17_086.jpg",700,467,"21:56","第7集"],["p17_087.jpg",700,467,"22:07","第7集"],["p17_088.jpg",700,525,"22:08","第7集"],["p17_089.jpg",700,467,"22:37","第7集"],["p17_090.jpg",700,467,"22:51","第7集"],["p17_091.jpg",700,467,"23:24","第7集"],["p18_092.jpg",700,467,"时刻未知","第7集"],["p18_093.jpg",700,467,"时刻未知","第7集"]],"4-4":[["p18_094.jpg",700,467,"14:44","第4集"],["p18_095.jpg",700,467,"21:41","第4集"],["p18_096.jpg",700,467,"21:42","第4集"]],"4-10":[["p18_097.jpg",700,467,"时刻未知","第9集"]],"4-19":[["p19_098.jpg",700,467,"次日 02:46","第7集"]],"4-22":[["p19_099.jpg",700,467,"次日 01:47","第7集"]],"4-24":[["p19_100.jpg",699,478,"12:09","第4集"],["p19_101.jpg",700,467,"15:47","第10集"]],"4-27":[["p19_102.jpg",700,467,"00:25","第6集"]],"4-29":[["p19_103.jpg",700,467,"时刻未知","第8集"],["p20_104.jpg",700,467,"时刻未知","第8集"]],"5-2":[["p21_105.jpg",700,467,"10:47","第5集"],["p21_106.jpg",700,467,"10:56","第5集"],["p21_107.jpg",700,467,"11:46","第7集"],["p21_108.jpg",700,467,"16:48","第7集"]],"5-4":[["p21_109.jpg",700,467,"21:36","第8集"]],"5-7":[["p21_110.jpg",700,467,"时刻未知","第6集"]],"5-9":[["p22_111.jpg",700,467,"次日 02:30","第8集"]],"5-12":[["p22_112.jpg",700,467,"23:32","第9集"],["p22_113.jpg",700,467,"次日 00:13","第9集"],["p22_114.jpg",700,467,"次日 00:27","第9集"],["p22_115.jpg",700,467,"次日 01:45","第9集"]],"5-19":[["p22_116.jpg",700,467,"21:54","第1集"],["p23_117.jpg",525,700,"21:58","第1集"],["p23_118.jpg",700,467,"21:58","第1集"]],"5-20":[["p23_119.jpg",700,467,"23:58","第10集"],["p23_120.jpg",700,467,"次日 00:08","第10集"],["p23_121.jpg",700,467,"次日 01:11","第10集"]],"5-23":[["p23_122.jpg",700,467,"19:21","第9集"]],"6-7":[["p24_123.jpg",700,467,"10:56","第9集"],["p24_124.jpg",700,467,"11:14","第9集"]],"6-8":[["p24_125.jpg",700,467,"时刻未知","第1集"]]};
+const PROMO=[["p25_126.jpg",467,700," 10:0"],["p25_127.jpg",467,700," 10:0"],["p25_128.jpg",467,700," 10:0"],["p25_129.jpg",467,700," 10:1"],["p25_130.jpg",700,467," 10:3"],["p25_131.jpg",700,467," 10:3"]];
+const UND=[["p26_132.jpg",509,700,"\u65e5\u671f\u5f85\u786e\u8ba4"],["p26_133.jpg",560,700,"Copy_of_LoveInDisguise_ScriptReading_4x5_PV-01_700.JPG"],["p26_134.jpg",700,394,"Love_in_Disguise_Seorina_16x9_700.jpg"],["p26_135.jpg",700,394,"Love_in_Disguise_Seorina_2_16x9_700.jpg"],["p26_136.jpg",700,394,"Love_in_Disguise_Yim_Siwan_16x9_700.jpg"],["p26_137.jpg",700,394,"Love_in_Disguise_Yim_Siwan_2_16x9_700.jpg"]];
+const DESC={
+"1-5": "机舱戏：黑西装、墨镜，靠窗坐在头等舱座位上。",
+"1-11": "夜店派对：霓虹灯和 “ALL MUSIC CLUB” 招牌下，黑色露肩辣妹造型。",
+"1-13": "警局刑警队：短发、皮夹克、胸前挂着工作证，在太极旗和档案柜之间跟同事讨论案情、挥拳比划；另有同事对着笔记本电脑办公。",
+"1-17": "拳击台边，戴着红色拳击手套练拳。",
+"1-18": "夜戏：鸭舌帽配飞行夹克，站在霓虹招牌下。",
+"1-21": "办公桌前：戴眼镜、穿毛背心的中年同事伏案看文件；另一张是黑西装坐在办公室里微笑。",
+"1-28": "走廊夜戏：米色大衣的长发女子靠在墙边，西装男推门进去。",
+"1-30": "男装造型出现：短发配黑大衣，站在办公室里；还有一个被手臂撑墙拦住的壁咚镜头。",
+"1-31": "地下停车场：西装男抱着纸箱回头；黑西装打领带的短发造型。",
+"2-2": "户外外景：黑西装配细框眼镜；另一人穿粗花呢外套推眼镜；两人在枯草丛前面对面站着；还有一场斑马纹开衫坐在石墙边。",
+"2-3": "街边外景：黑西装配眼镜。",
+"2-6": "海景豪宅：西装男在沙发上边看报纸边打电话，在健身房划船机上锻炼，坐在沙发上对人微笑。",
+"2-11": "应聘面试：黑西装胸前别着面试号码牌“10”；酒红色丝绒西装登场；两人在走廊近距离对峙；办公室里一人瘫在沙发上，另一人弯腰看他。",
+"2-13": "卧室夜戏：一人赤裸上身，把穿黑西装的人揽住、近距离对视；之后是戴眼镜抱着白猫坐在床上。",
+"2-20": "纳骨堂：黑大衣站在摆满鲜花的骨灰墙前凝望；傍晚户外两个男人面对面。",
+"2-21": "公司大楼：大堂里人来人往，长发黑大衣女子；走廊里黑色长大衣目送别人离开。",
+"2-22": "深夜快餐店：四个人围坐一桌密谈，灰色开衫的大块头一脸震惊。",
+"2-25": "白猫陪着在皮椅里打盹；白色针织开衫竖起手指说话；短发西装扑倒在地，抱住一只差点摔碎的青花大瓷罐，一脸惊恐。",
+"2-26": "红色麻花开衫站在餐桌边，用筷子给穿西装的人夹菜。",
+"2-28": "从中午拍到夜里：格子衬衫抱臂；棕色卫衣和戴眼镜、穿薄荷绿睡袍的人近距离对峙；夜里在庭院水池边的戏。",
+"3-3": "韩式小饭馆：西装男和白西装女子各坐一桌。",
+"3-4": "夜戏拍到凌晨：白色风衣的长发女子站在水边夜景前；西装男站在夜色里；便利店里的西装男；“OPEN”招牌旁的长发女子。",
+"3-6": "户外仪式：天鹅绒大衣与人握手，身后一群人在鼓掌。",
+"3-13": "会议室：灰西装的长发女子，拿着文件的黑西装男。",
+"3-17": "家族晚宴通宵戏：长桌、红酒和银器，穿毛背心的年长者、浅蓝外套系蝴蝶结的女士、红色印花西装、粗花呢外套的短发女子轮流入镜；最后是黑西装的短发造型站在宴会厅里。",
+"3-20": "漆黑的办公室里，黑衣人蹲在百叶窗和书架旁躲着；黑西装男神情凝重。",
+"3-25": "深夜户外：浅蓝毛衣站在夜色中，前景有人裹着粉色毯子躺着。",
+"3-31": "石墙边、现代风宅邸里的黑西装造型；晚上一人蹲在旁边，看着趴在书堆上睡着的人。",
+"4-1": "一天拍三集：粉色开衫对上红色皮衣女子；银色丝绸睡袍坐在沙发上；开放式厨房里，宝蓝丝绒西装握住黑西装的手腕递水杯；拎着纸袋站在门口的西装男。",
+"4-3": "办公室夜戏：黑色丝绒外套坐在皮沙发上转着笔，对面是白衬衫长发女子；灰色毛衣的短发造型；藏青西装配蓝领带；几个人在会客区的大全景。",
+"4-4": "白天在堆满工具的工作间里；晚上两人坐在摆满酒瓶和杂物的桌边喝酒，一人醉倒，靠在另一人肩上。",
+"4-10": "白色沙发客厅里，两人坐着聊天。",
+"4-19": "高层餐厅俯瞰城市夜景，一人背后藏着花束。",
+"4-22": "夜晚的旋转木马前，两人并肩站着。",
+"4-24": "绿树下，深蓝拉链毛衣拿着眼镜坐着；草地野餐，一人喂另一人吃东西。",
+"4-27": "凌晨：夜色里穿条纹大衣，神情严肃。",
+"4-29": "西装男把长发女子拥进怀里；另一场两人贴得很近对视。",
+"5-2": "办公室：西装男站在前台边，短发黑西装低头看文件；黑衬衫戴眼镜的人站在办公室里；蓝绿卫衣坐在床边看手机。",
+"5-4": "夜里树下的黑色轿车旁，两个西装身影对峙。",
+"5-7": "白色风衣的长发女子站在夜晚水边（和 3月4日同一造型）。",
+"5-9": "车祸戏：安全气囊弹出，黑西装的人瘫靠在撞毁的车旁，领口带血。",
+"5-12": "屋顶小院通宵戏：串灯、盆栽和城市夜景，眼角贴着纱布的白色卫衣坐在木平台上，和深色夹克的男人并肩聊天；凌晨还有一场室外楼梯边的戏。",
+"5-19": "面谈室：黑西装戴墨镜，坐在桌后与对面的人面谈，手里转着笔。",
+"5-20": "晚餐桌边牛仔夹克在说话；蓝光房间里深色开衫微笑；凌晨的花园里两人端着红酒并肩坐着，相视而笑。",
+"5-23": "走廊里，条纹西装和米色夹克面对面贴得很近。",
+"6-7": "病房戏：白衬衫沾着血迹，坐在病床上打点滴；百叶窗前的黑衬衫。",
+"6-8": "面谈室：黑西装坐在桌后，对面是背对镜头的人。"
+};
+const ALL=[];
+const add=(p,cap)=>ALL.push({src:'img/'+p[0],w:p[1],h:p[2],cap})-1;
+const strip=l=>l&&l.length?`<div class="strip">${l.map(i=>{const a=ALL[i];return `<button type="button" data-lb="${i}" aria-label="查看大图：${a.cap}"><img data-src="${a.src}" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" width="${Math.round(a.w*150/a.h)}" height="150" alt="${a.cap}"></button>`}).join('')}</div>`:'';
+SH.forEach(x=>{x.ph=(PH[x.m+'-'+x.d]||[]).map(p=>add(p,`${x.m}月${x.d}日 ${p[3]} · ${p[4]}`))});
+const PROMOI=PROMO.map(p=>add(p,`7月27日 ${p[3]} · 官方宣传照`));
+const UNDI=UND.map(p=>add(p,`日期未标 · ${p[3].replace(/_700\.(jpe?g|JPE?G)$/,'')}`));
+/* 缩略图排队加载：同时最多 4 张，失败自动重试（最后改用 fetch 取 blob） */
+const Q=[];let busy=0;const MAX=4;
+const pump=()=>{while(busy<MAX&&Q.length){const img=Q.shift();busy++;loadImg(img,0)}};
+const finish=()=>{busy--;pump()};
+const loadImg=(img,n)=>{
+ const url=img.dataset.src;
+ const ok=()=>{img.classList.add('ld');finish()};
+ const fail=()=>{
+  if(n<3){setTimeout(()=>loadImg(img,n+1),500*(n+1));return}
+  fetch(url,{cache:'reload'}).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(bl=>{img.onload=ok;img.onerror=finish;img.src=URL.createObjectURL(bl)}).catch(finish);
+ };
+ img.onload=ok;img.onerror=fail;
+ img.src=n?url+'#r'+n:url;
+};
+const enqueue=img=>{if(img.dataset.q)return;img.dataset.q=1;Q.push(img);pump()};
+let io;
+const watchStrips=()=>{
+ if(io)io.disconnect();
+ const strips=document.querySelectorAll('.strip');
+ if(!('IntersectionObserver' in window)){strips.forEach(st=>st.querySelectorAll('img[data-src]').forEach(enqueue));return}
+ io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){e.target.querySelectorAll('img[data-src]').forEach(enqueue);io.unobserve(e.target)}},{rootMargin:'400px 0px'});
+ strips.forEach(st=>io.observe(st));
+};
+const epLab=e=>'第'+[...new Set(e)].sort((a,b)=>a-b).join('、')+'集';
+const shootPanel=()=>{
+ const total=SH.reduce((s,x)=>s+x.e.length,0),nights=SH.filter(x=>x.n).length;
+ const days=[1,2,3,4,5,6].map(m=>{
+  const ds=SH.filter(x=>x.m===m),c=ds.reduce((s,x)=>s+x.e.length,0);
+  return `<div class="mh"><h4>${m}月</h4><span>${ds.length} 个拍摄日 · ${c} 张剧照</span></div>`+ds.map(x=>`<div class="sd${x.n?' nt':''}" id="sd-${x.m}-${x.d}"><div class="dc"><b class="dd">${x.m}/${x.d}</b><span class="ep">${epLab(x.e)}</span><span class="meta">${x.e.length} 张 · ${x.t}</span>${x.n?'<em>午夜后仍在拍</em>':''}</div><div class="tx"><p>${DESC[x.m+'-'+x.d]}</p>${x.note?`<small>${x.note}</small>`:''}${strip(x.ph)}</div></div>`).join('');
+ }).join('');
+ return `<section class="px" id="shoot"><h3 class="serif">《我的有罪之人》拍摄日志</h3>
+<p class="src">依据 Amazon MGM Studios 官方图库 138 张剧照的 EXIF 拍摄时间（缺失时用文件名日期）整理。只代表这一天有官方剧照，不等于完整的拍摄日程；EXIF 为文件记录，未独立核实。</p>
+<div class="pxs"><div><b>${SH.length}</b><span>有剧照的拍摄日</span></div><div><b>${total}</b><span>张带日期的剧照</span></div><div><b>${nights}</b><span>天午夜后仍有剧照</span></div><div><b>04:05</b><span>最晚：3月18日凌晨（第 4 集）</span></div></div>
+<p class="ins">不是按集数顺序拍的：第 1 集的戏从 1月5日一直拍到 6月8日；第 6 集 3月初才开拍，第 10 集最早出现在 4月24日。</p>
+<div class="fig2"><svg id="sv" role="img" aria-label="拍摄进度图：横轴为 2026 年 1 到 6 月日期，纵轴为第 1 到 10 集，每个圆点代表某天某集的剧照"></svg></div>
+<div class="lg"><span><i style="background:var(--r)"></i>白天 / 傍晚收工</span><span><i style="background:var(--ink)"></i>午夜后仍有剧照</span><span>圆点越大，当天那一集的剧照越多 · 点圆点可定位到下面那一天</span></div>
+<div class="days">${days}</div>
+<p class="fn">未标日期的 6 张：拼贴剧照（第 1/2 集）、剧本围读宣传图、角色宣传图 4 张（文件名分别标为薛仁雅 2 张、任时完 2 张）。7月27日的 6 张官方宣传照放在时间线 7 月。场景说明根据剧照画面写，集数取自 PDF 标注；点照片可看大图。</p>${strip(UNDI)}</section>`;
+};
+let ro2;
+const drawShoot=()=>{
+ const s=document.getElementById('sv');if(!s)return;
+ const Wd=s.clientWidth,H=s.clientHeight;if(!Wd)return;
+ const narrow=Wd<520,L=narrow?34:56,R=14,T=30,B=28;
+ const doy=(m,d)=>(Date.UTC(2026,m-1,d)-Date.UTC(2026,0,1))/864e5;
+ const xMax=doy(6,16),X=v=>L+v/xMax*(Wd-L-R),Y=e=>T+(e-1)/9*(H-T-B);
+ let o='';
+ for(let e=1;e<=10;e++)o+=`<line x1="${L}" x2="${Wd-R}" y1="${Y(e)}" y2="${Y(e)}" stroke="var(--line)"/><text x="${L-8}" y="${Y(e)+4}" text-anchor="end" fill="var(--mute)">${narrow?e:'第'+e+'集'}</text>`;
+ for(let m=1;m<=6;m++){const a=X(doy(m,1));o+=`<line x1="${a}" x2="${a}" y1="${T-6}" y2="${H-B+4}" stroke="var(--line)"/><text x="${X(doy(m,m===6?8:15))}" y="${H-8}" text-anchor="middle" fill="var(--mute)" font-weight="700">${m}月</text>`}
+ const mk=[[3,3,'咖啡车合影','middle'],[5,8,'百想','middle'],[6,10,'杀青','end']];
+ for(const[m,d,t,an]of mk){const a=X(doy(m,d));o+=`<line x1="${a}" x2="${a}" y1="${T-8}" y2="${H-B}" stroke="var(--f)" stroke-width="1.5" stroke-dasharray="4 3"/><text x="${an==='end'?a+4:a}" y="${T-12}" text-anchor="${an}" fill="var(--f)" font-weight="700">${t}</text>`}
+ for(const x of SH){
+  const cnt={};x.e.forEach(e=>cnt[e]=(cnt[e]||0)+1);
+  for(const e in cnt){
+   const r=Math.min(3.6+1.3*(cnt[e]-1),10)*(narrow?.85:1);
+   o+=`<circle data-sd="sd-${x.m}-${x.d}" cx="${X(doy(x.m,x.d)).toFixed(1)}" cy="${Y(+e)}" r="${r.toFixed(1)}" fill="${x.n?'var(--ink)':'var(--r)'}" fill-opacity=".88" stroke="var(--bg)" stroke-width="1.5" style="cursor:pointer"><title>${x.m}月${x.d}日｜第${e}集 ${cnt[e]} 张｜${x.t}</title></circle>`;
+  }
+ }
+ s.innerHTML=o;
+};
+const items=[];
+E.forEach(a=>items.push({y:a[0],m:a[1],d:a[2],p:a[3],t:a[4],x:a[5],f:!!a[6],q:a[7]}));
+J.forEach(a=>items.push({y:a[0],m:a[1],d:a[2],p:'j',k:a[3],t:a[4],x:a[5],w:a[6],s:a[7],f:!!a[8]}));
+N.forEach(a=>items.push({y:a[0],m:13,d:0,p:a[1],t:'这一年的日常',x:a[2],n:1}));
+items.push({y:2026,m:1,d:6,p:'x',x:'拍摄日志',f:true,n:1});
+items.forEach(i=>{if(i.p==='j'&&i.y===2026&&i.m===7&&i.d===27)i.ph=PROMOI});
+items.sort((a,b)=>a.y-b.y||a.m-b.m||a.d-b.d||(a.p<b.p?-1:1));
+items.forEach((it,i)=>it.id='e'+i);
+const latest=items.filter(i=>!i.n).at(-1);latest.latest=1;
+const KIND={tog:'同框',meet:'偶遇',cross:'交汇'};
+const years=[...new Set(items.map(i=>i.y))];
+const ev=items.filter(i=>!i.n);
+const cnt=(arr,p)=>arr.filter(i=>i.p===p).length;
+const jAll=ev.filter(i=>i.p==='j');
+
+document.getElementById('stats').innerHTML=
+ `<div class="stat w"><b>${cnt(ev,W)}</b><span>🍡 任时完单人</span></div>`+
+ `<div class="stat s"><b>${cnt(ev,S)}</b><span>⛄ 薛仁雅单人</span></div>`+
+ `<div class="stat j"><b>${jAll.length}</b><span>交汇（同框 ${jAll.filter(i=>i.k==='tog').length} · 偶遇 ${jAll.filter(i=>i.k==='meet').length}）</span></div>`;
+document.getElementById('yrs').innerHTML=years.map(y=>`<a href="#y${y}">${y}</a>`).join('');
+
+const card=it=>{
+ const fire=it.f?'<span class="fire">🔥 有罪之人线</span>':'';
+ const nw=it.latest?'<span class="new">最新</span>':'';
+ if(it.p==='j'){
+  const pair=(it.w||it.s)?`<div class="pair">${it.w?`<div class="pw"><b>🍡 任时完</b>${it.w}</div>`:''}${it.s?`<div class="ps"><b>⛄ 薛仁雅</b>${it.s}</div>`:''}</div>`:'';
+  return `<article class="c j ${it.k}" id="${it.id}"><span class="knot"></span><div class="h"><b class="dt">${it.t}</b><span class="chip">🍡⛄ ${KIND[it.k]}</span>${fire}${nw}</div><h3>${it.x}</h3>${pair}${it.ph?strip(it.ph):''}</article>`;
+ }
+ const who=it.p===W?'🍡 任时完':'⛄ 薛仁雅';
+ const q=it.q?`<ul class="q">${it.q.map(s=>`<li>${s}</li>`).join('')}</ul>`:'';
+ return `<article class="c ${it.p}${it.n?' n':''}" id="${it.id}"><div class="h">${it.n?'':`<b class="dt">${it.t}</b>`}<span class="chip">${who}${it.n?' · 日常':' · 单人'}</span>${fire}${nw}</div><p>${it.x}</p>${q}</article>`;
+};
+
+let mode='all';
+const pass=it=>it.p==='x'||mode==='all'||(mode==='w'?it.p!==S:mode==='s'?it.p!==W:mode==='j'?it.p==='j':it.f);
+const tl=document.getElementById('tl');
+const render=()=>{
+ let h='';
+ for(const y of years){
+  const all=items.filter(i=>i.y===y&&!i.n);
+  h+=`<div class="yr" id="y${y}"><h2 class="serif">${y}</h2><p><b class="w">🍡 ${cnt(all,W)}</b> · <b class="s">⛄ ${cnt(all,S)}</b> · <b class="j">交汇 ${cnt(all,'j')}</b></p></div>`;
+  const list=items.filter(i=>i.y===y&&pass(i));
+  if(!list.length){h+='<div class="empty"><span>这一年在当前筛选下没有记录</span></div>';continue}
+  const months=[...new Set(list.map(i=>i.m))];
+  for(const m of months){
+   const ml=list.filter(i=>i.m===m);
+   let first=true,seg=[];
+   const lab=m===13?'日常':m+'月';
+   const flush=()=>{
+    if(!seg.length)return;
+    h+=`<div class="row"><span class="mo${first?'':' ghost'}">${lab}</span><div class="lw">${seg.filter(i=>i.p===W).map(card).join('')}</div><div class="ls">${seg.filter(i=>i.p===S).map(card).join('')}</div></div>`;
+    first=false;seg=[];
+   };
+   for(const it of ml){
+    if(it.p==='x'){flush();h+=`<div class="row">${shootPanel()}</div>`;continue}
+    if(it.p==='j'){flush();h+=`<div class="row"><span class="mo${first?'':' ghost'}" style="visibility:${first?'visible':'hidden'}">${lab}</span><div class="jr">${card(it)}</div></div>`;first=false}
+    else seg.push(it);
+   }
+   flush();
+  }
+ }
+ tl.innerHTML=h;
+ if(ro2)ro2.disconnect();
+ const sv=document.getElementById('sv');
+ if(sv){ro2=new ResizeObserver(drawShoot);ro2.observe(sv)}
+ watchStrips();
+};
+tl.addEventListener('click',e=>{
+ const id=e.target.dataset&&e.target.dataset.sd;if(!id)return;
+ const el=document.getElementById(id);if(!el)return;
+ el.scrollIntoView({behavior:'smooth',block:'center'});
+ el.classList.add('hit');setTimeout(()=>el.classList.remove('hit'),1800);
+});
+render();
+
+const flt=document.getElementById('flt');
+const setMode=m=>{mode=m;for(const b of flt.querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.m===m);render();};
+flt.addEventListener('click',e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.m)});
+
+/* 全景图 */
+const svg=document.getElementById('ov');
+const T=it=>it.y+(it.m-1+(Math.max(it.d,1)-1)/31)/12;
+const draw=()=>{
+ const Wd=svg.clientWidth,H=svg.clientHeight;if(!Wd)return;
+ /* 分段比例尺：2020–2024 每年 1 份，2025 年 1.3 份，2026 年 1–8 月 1.6 份、9–12 月 4.5 份（交汇最密） */
+ const SEG=[[2020,2025,1],[2025,2026,1.3],[2026,2026+8/12,1.6],[2026+8/12,2027,4.5]];
+ const units=SEG.reduce((s,g)=>s+(g[1]-g[0])*g[2],0);
+ const L=18,R=18,ux=(Wd-L-R)/units;
+ const x=t=>{let px=L;for(const[a,b,w]of SEG){if(t<=a)break;px+=(Math.min(t,b)-a)*w*ux}return px};
+ const yw=H*.22,ys=H*.70,ym=(yw+ys)/2,narrow=Wd<520;
+ let o=`<rect x="${x(2026)}" y="10" width="${x(2027)-x(2026)}" height="${H-36}" fill="var(--wt)" opacity=".55"/>`;
+ for(let y=2020;y<=2027;y++){
+  const X=x(y);
+  o+=`<line x1="${X}" x2="${X}" y1="10" y2="${H-26}" stroke="var(--line)" stroke-width="1"/>`;
+  if(y<2027)o+=`<text x="${x(y+.5)}" y="${H-8}" text-anchor="middle" fill="var(--mute)" font-weight="700">${narrow?"'"+String(y).slice(2):y}</text>`;
+ }
+ for(let m=2;m<=12;m++){
+  const X=x(2026+(m-1)/12);
+  o+=`<line x1="${X}" x2="${X}" y1="${ys+8}" y2="${H-26}" stroke="var(--line)" stroke-width="1"/>`;
+  if(narrow?[9,11].includes(m):[3,5,7,9,10,11,12].includes(m))o+=`<text x="${X+3}" y="${H-30}" fill="var(--mute)" style="font-size:12px">${m}月</text>`;
+ }
+ o+=`<line x1="${L}" x2="${Wd-R}" y1="${yw}" y2="${yw}" stroke="var(--w)" stroke-opacity=".35" stroke-width="2"/>`;
+ o+=`<line x1="${L}" x2="${Wd-R}" y1="${ys}" y2="${ys}" stroke="var(--s)" stroke-opacity=".35" stroke-width="2"/>`;
+ const xEnd=x(T(latest));
+ let p=`M${x(2020)},${ym}`;
+ for(let X=x(2020);X<=xEnd;X+=4)p+=` L${X.toFixed(1)},${(ym+Math.sin(X/22)*5).toFixed(1)}`;
+ o+=`<path class="thread" d="${p}" pathLength="1" stroke-dasharray="1" fill="none" stroke="var(--r)" stroke-width="2"/>`;
+ const r=narrow?3.2:4.2;
+ for(const it of ev){
+  const X=x(T(it)).toFixed(1),tip=`${it.y} ${it.t}｜${it.x.replace(/<[^>]+>/g,'')}`;
+  if(it.p==='j'){
+   const Y=(ym+Math.sin(X/22)*5).toFixed(1);
+   o+=`<line x1="${X}" x2="${X}" y1="${yw}" y2="${ys}" stroke="var(--r)" stroke-opacity=".35" stroke-width="1.5" ${it.k==='cross'?'stroke-dasharray="3 3"':''}/>`;
+   const fill=it.k==='tog'?'var(--r)':'var(--card)';
+   o+=`<circle data-id="${it.id}" cx="${X}" cy="${Y}" r="${r+2.5}" fill="${fill}" stroke="var(--r)" stroke-width="2.5" ${it.k==='cross'?'stroke-dasharray="3 2"':''}><title>${tip}</title></circle>`;
+  }else{
+   const Y=it.p===W?yw:ys,c=it.p===W?'var(--w)':'var(--s)';
+   o+=`<circle data-id="${it.id}" cx="${X}" cy="${Y}" r="${r}" fill="${it.f?'var(--f)':c}" stroke="var(--card)" stroke-width="1.5"><title>${tip}</title></circle>`;
+  }
+ }
+ o+=`<text x="${L+4}" y="${yw-12}" fill="var(--w)" font-weight="700">🍡 任时完</text>`;
+ o+=`<text x="${L+4}" y="${ys+24}" fill="var(--s)" font-weight="700">⛄ 薛仁雅</text>`;
+ o+=`<line x1="${xEnd}" x2="${xEnd}" y1="10" y2="${H-26}" stroke="var(--f)" stroke-width="1.5" stroke-dasharray="4 3"/>`;
+ o+=`<text x="${xEnd-6}" y="${ym+(narrow?-12:-14)}" text-anchor="end" fill="var(--f)" font-weight="700">最新 12/5</text>`;
+ svg.innerHTML=o;
+};
+const ro=new ResizeObserver(draw);ro.observe(svg);
+svg.addEventListener('click',e=>{
+ const id=e.target.dataset&&e.target.dataset.id;if(!id)return;
+ if(mode!=='all')setMode('all');
+ const el=document.getElementById(id);if(!el)return;
+ el.scrollIntoView({behavior:'smooth',block:'center'});
+ el.classList.add('hit');setTimeout(()=>el.classList.remove('hit'),1800);
+});
+const lb=document.getElementById('lb'),lbi=document.getElementById('lbi'),lbc=document.getElementById('lbc');
+let cur=-1,lastFocus=null;
+let lbTry=0;lbi.addEventListener('error',()=>{if(lbTry<3&&cur>=0){lbTry++;setTimeout(()=>{lbi.src=ALL[cur].src+'#r'+lbTry},500*lbTry)}});
+const show=i=>{cur=(i+ALL.length)%ALL.length;lbTry=0;lbi.src=ALL[cur].src;lbi.alt=ALL[cur].cap;lbc.textContent=ALL[cur].cap+'　（'+(cur+1)+' / '+ALL.length+'）'};
+const openLb=i=>{lastFocus=document.activeElement;show(i);lb.classList.add('on');document.getElementById('lbx').focus()};
+const closeLb=()=>{lb.classList.remove('on');lbi.removeAttribute('src');if(lastFocus)lastFocus.focus()};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-lb]');if(b)openLb(+b.dataset.lb)});
+document.getElementById('lbx').addEventListener('click',closeLb);
+document.getElementById('lbp').addEventListener('click',()=>show(cur-1));
+document.getElementById('lbn').addEventListener('click',()=>show(cur+1));
+lb.addEventListener('click',e=>{if(e.target===lb)closeLb()});
+document.addEventListener('keydown',e=>{if(!lb.classList.contains('on'))return;if(e.key==='Escape')closeLb();if(e.key==='ArrowLeft')show(cur-1);if(e.key==='ArrowRight')show(cur+1)});
+}
+</script>
+</body>
+</html>
