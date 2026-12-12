@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>丸鸭嗑糖日志</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE  温柔的追剧手账，一天一页
+   IDEA   糖罐日记：每天一张日记页，最新的在最上面，旧的往下叠
+   PICTURE 顶部一排日期糖果，每颗的大小 = 当天糖点数，点哪颗跳到哪天
+   COLOUR 白底；🍡粉 #d9577a、⛄蓝 #2f7fc4、红线 #d01f3c、橙 #d9580b
+   TYPE   Noto Serif SC 900 日期 + Noto Sans SC 正文
+   LAYOUT 桌面：左侧日期粘性栏 + 右侧当天条目；手机：单列 */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141218);--ink:light-dark(#241a1f,#f2ecef);--mute:light-dark(#6f6269,#a99fa7);--w:light-dark(#d9577a,#f28aa7);--wt:light-dark(#fdeff3,#2a1921);--s:light-dark(#2f7fc4,#7db8ec);--st:light-dark(#edf5fd,#13212f);--r:light-dark(#d01f3c,#ff5d71);--f:light-dark(#d9580b,#ff9a4d);--card:light-dark(#ffffff,#1e1b23);--line:light-dark(#ecdfe5,#332d37)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;overflow-x:clip}
+.serif{font-family:"Noto Serif SC","Songti SC",serif}
+.wrap{max-width:1100px;margin:0 auto}
+a{color:var(--r)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:linear-gradient(90deg,var(--wt) 0 50%,var(--st) 50% 100%);padding:clamp(24px,4vw,48px) max(5vw,16px) 24px}
+.back{font-size:14px;text-decoration:none;font-weight:700}
+.hero h1{font-size:clamp(34px,5.5vw,52px);line-height:1.05;letter-spacing:-.02em;margin:10px 0 8px;font-weight:900}
+.hero p{margin:0;color:var(--mute);max-width:720px}
+.jar{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-top:22px;min-height:80px}
+.jar a{display:flex;flex-direction:column;align-items:center;gap:4px;text-decoration:none;color:var(--ink);font-size:13px}
+.jar i{display:block;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff8 0 18%,transparent 19%),linear-gradient(135deg,var(--w),var(--s));box-shadow:0 2px 0 var(--line)}
+.jar a:focus-visible{outline:2px solid var(--r);outline-offset:3px;border-radius:8px}
+.key{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:16px;font-size:13px;color:var(--mute)}
+.tag{display:inline-block;font-size:12.5px;font-weight:700;border-radius:99px;padding:1px 9px;white-space:nowrap}
+.t-real{background:var(--r);color:#fff}.t-fan{background:var(--card);color:var(--r);border:1.5px solid var(--r)}.t-old{background:var(--card);color:var(--mute);border:1.5px dashed var(--mute)}.t-news{background:var(--st);color:var(--s)}
+</style>
+<header class="hero">
+  <div class="wrap">
+    <a class="back" href="./">← 回到丸鸭时间线</a>
+    <h1 class="serif">丸鸭嗑糖日志</h1>
+    <p>每天刷一遍小红书和 Threads，记下🍡任时完 × ⛄薛仁雅的新糖点。最新的一天在最上面，旧日记一直保留。</p>
+    <nav class="jar" id="jar" aria-label="按日期跳转"></nav>
+    <div class="key"><span><span class="tag t-real">本人发的</span> 两人自己发的内容</span><span><span class="tag t-fan">粉丝解读</span> 粉丝发现或推测的</span><span><span class="tag t-old">旧糖回味</span> 重新被翻出来的</span><span><span class="tag t-news">动态</span> 行程与新闻</span></div>
+  </div>
+</header>
+
+<style>
+.days{padding:10px max(5vw,16px) 60px}
+.day{display:grid;grid-template-columns:200px minmax(0,1fr);gap:24px;padding:28px 0;border-bottom:1.5px solid var(--line)}
+.dh{position:sticky;top:16px;align-self:start}
+.dh b{display:block;font-size:40px;line-height:1.05;font-weight:900}
+.dh span{display:block;color:var(--mute);font-size:14px}
+.dh em{display:inline-block;margin-top:8px;font-style:normal;font-size:13px;color:var(--r);font-weight:700}
+.lead{margin:0 0 14px;font-size:16.5px;background:linear-gradient(90deg,var(--wt),var(--st));border-radius:12px;padding:12px 16px}
+.it{border-left:3px solid var(--line);padding:4px 0 4px 16px;margin:0 0 18px}
+.it.real{border-color:var(--r)}
+.it h3{margin:4px 0 4px;font-size:17px;line-height:1.45}
+.it p{margin:0 0 4px}
+.it .src{font-size:13px;color:var(--mute)}
+.it blockquote{margin:6px 0;padding:6px 12px;background:var(--wt);border-radius:8px;font-size:15px}
+.who{font-size:13px;color:var(--mute);margin-left:6px}
+.note{font-size:13.5px;color:var(--mute);margin:8px 0 0}
+@media(max-width:700px){.day{grid-template-columns:minmax(0,1fr);gap:10px}.dh{position:static}.dh b{font-size:32px;display:inline;margin-right:8px}.dh span{display:inline}}
+</style>
+<main class="days wrap" id="days"></main>
+
+<style>
+.foot{text-align:center;color:var(--mute);font-size:13px;padding:18px 16px 32px;border-top:1px solid var(--line)}
+</style>
+<footer class="foot">只记录文字和出处，不转存照片；想看图请按出处去原帖。粉丝解读不代表本人说法。</footer>
+
+<script>
+{
+/* 每天一条，新的一天加到数组最前面。kind: real 本人发的 / fan 粉丝解读 / old 旧糖回味 / news 动态 */
+const DAYS=[
+{date:'2026-12-12',wd:'周六',lead:'两人没有新的直接互动，今天的糖集中在「时间巧合」和投票：两人快拍只隔一分钟、他的微博卡在 13:14、《有罪之人》制作方给他的新电影片场送了咖啡车，Stardom CP 投票拿到 97%。',
+items:[
+{kind:'real',who:'🍡',title:'《有罪之人》制作方给《Modup》片场送咖啡车',text:'任时完在 Instagram 快拍打卡：咖啡车由 CJ ENM STUDIOS / tvN（《我的有罪之人》制作方）送到他正在拍的电影《Modup》片场。车身横幅写着「-CJENM STUDIOS《我的有罪之人》-」，还有「从财阀三世到土土豆」「千万票房怎么会做不到」这类玩梗标语，左侧是「임 파서블? 그게 뭐죠?」（任 Possible？那是什么？）的藏头诗。',src:'出处：@yim_siwang Instagram 快拍（当地 18:54）；Threads @sh_aaaang 整理了车上全部文字'},
+{kind:'fan',who:'🍡⛄',title:'两人快拍只差一分钟',text:'薛仁雅快拍 18:53，任时完 18:54。她发的是一张贴在《钢铁少女团》海报上的手写纸条，配「나 울어 고마워요」（我哭了，谢谢），内容和他无关，粉丝磕的是时间点。',src:'出处：小红书「丸子仁雅ig发帖时间太接近了吧」（@今天早睡了吗）'},
+{kind:'real',who:'🍡',title:'微博 13:14 发周末问候',text:'任时完微博发自拍：',quote:'드디어 주말! 다들 즐거운 주말 보내요. / 终于到周末啦！大家都要好好享受周末哦',after:'发布时间正好是 12-12 13:14，粉丝读作「一生一世」卡点。',src:'出处：任时完 YimSiWan 微博；小红书「siwan大大方方留下卡点证据」'},
+{kind:'fan',who:'🍡',title:'同款细条纹西装',text:'他今天微博照片穿的深蓝细条纹西装，粉丝说和剧里尹常务的造型一样，拼成「双人剧照 + 今日自拍」对照图；评论区有人说这是在暗示以后会常发。',src:'出处：小红书「丸子今天依旧巧思」（@大人不计小蛋糕，约 900 赞）'},
+{kind:'news',who:'🍡⛄',title:'Stardom CP 投票 97%',text:'粉丝晒出 Stardom 投票结果：两人的 CP 奖拿到 97%，博主说这是平台第一次设 CP 奖，两人的单人奖项也都第一。',src:'出处：小红书「97！我不敢想薛时完看到这个票数会多开心」（@The霁月，约 2100 赞）'},
+{kind:'old',who:'🍡⛄',title:'围读穿大阪那件衣服',text:'Threads 上又有人提起：2025 年 12 月 17 日第一次剧本围读，他穿的是 2024 年大阪 MAMA 偶遇时买的那件衣服。另有长帖从 1–2 集花絮分析两人从客气到亲近的过程（粉丝推测）。',src:'出处：Threads @saku_dft、@chiponyshldr'},
+{kind:'news',who:'⛄',title:'12/13 全州比赛',text:'有粉丝说薛仁雅 12 月 13 日去全州比赛，应该是《钢铁少女团3》短道速滑录制，准备去现场看。',src:'出处：Threads @huiy33079（未经官方确认）'}
+]}
+];
+const KN={real:['t-real','本人发的'],fan:['t-fan','粉丝解读'],old:['t-old','旧糖回味'],news:['t-news','动态']};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const id=d=>'d'+d.replace(/-/g,'');
+const md=d=>{const [,m,dd]=d.split('-');return (+m)+'月'+(+dd)+'日'};
+const max=Math.max(...DAYS.map(d=>d.items.length));
+document.getElementById('jar').innerHTML=DAYS.map(d=>{const z=Math.round(22+30*d.items.length/max);return `<a href="#${id(d.date)}"><i style="width:${z}px;height:${z}px"></i>${esc(md(d.date))}</a>`}).join('');
+document.getElementById('days').innerHTML=DAYS.map(d=>`<section class="day" id="${id(d.date)}"><div class="dh"><b class="serif">${esc(md(d.date))}</b><span>${esc(d.date.slice(0,4))} · ${esc(d.wd)}</span><em>${d.items.length} 颗糖</em></div><div><p class="lead">${esc(d.lead)}</p>${d.items.map(it=>`<div class="it ${it.kind}"><span class="tag ${KN[it.kind][0]}">${KN[it.kind][1]}</span><span class="who">${esc(it.who)}</span><h3>${esc(it.title)}</h3><p>${esc(it.text)}</p>${it.quote?`<blockquote>${esc(it.quote)}</blockquote>`:''}${it.after?`<p>${esc(it.after)}</p>`:''}<div class="src">${esc(it.src)}</div></div>`).join('')}</div></section>`).join('');
+}
+</script>
+</body>
+</html>

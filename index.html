@@ -612,7 +612,7 @@ document.getElementById('stats').innerHTML=
  `<div class="stat w"><b>${cnt(ev,W)}</b><span>🍡 任时完单人</span></div>`+
  `<div class="stat s"><b>${cnt(ev,S)}</b><span>⛄ 薛仁雅单人</span></div>`+
  `<div class="stat j"><b>${jAll.length}</b><span>交汇（同框 ${jAll.filter(i=>i.k==='tog').length} · 偶遇 ${jAll.filter(i=>i.k==='meet').length}）</span></div>`;
-document.getElementById('yrs').innerHTML=years.map(y=>`<a href="#y${y}">${y}</a>`).join('')+'<a href="#ig">Ins 同框</a>';
+document.getElementById('yrs').innerHTML=years.map(y=>`<a href="#y${y}">${y}</a>`).join('')+'<a href="#ig">Ins 同框</a><a href="log.html">嗑糖日志</a>';
 
 const card=it=>{
  const fire=it.f?'<span class="fire">🔥 有罪之人线</span>':'';
